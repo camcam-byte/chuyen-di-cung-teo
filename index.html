@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172a43">
+  <meta name="description" content="Một chuyến đi Giáng Sinh nhỏ xinh cùng Tèo và Trúc trên chiếc Cub đỏ 50cc.">
+  <title>Một chuyến đi Giáng Sinh cùng Tèo 🎄</title>
+  <style>
+    :root {
+      --ink: #29364a;
+      --muted: #718096;
+      --pink: #efb8ca;
+      --pink-dark: #c96f91;
+      --red: #d94f53;
+      --cream: #fffaf5;
+      --line: rgba(91, 110, 138, .14);
+      --shadow: 0 22px 60px rgba(30, 48, 76, .14);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 8% 5%, rgba(255,255,255,.9), transparent 25rem),
+        linear-gradient(145deg, #e6edf8 0%, #f8eaf0 52%, #e3edf5 100%);
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #d47f9d; outline-offset: 3px; }
+    .app { width: min(1160px, calc(100% - 28px)); margin: 22px auto 44px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+    .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+    .brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:15px; color:white; font-size:23px; background:linear-gradient(145deg,#df8da8,#c85c7c); box-shadow:0 8px 20px #c96f9138; }
+    .brand-copy strong { display:block; font-size:15px; letter-spacing:.03em; }
+    .brand-copy span { color:var(--muted); font-size:12px; }
+    .top-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .icon-btn, .soft-btn, .primary-btn, .outline-btn {
+      border:0; border-radius:999px; padding:10px 15px; font-weight:750; transition:transform .18s, box-shadow .18s, background .18s;
+    }
+    .icon-btn:hover, .soft-btn:hover, .primary-btn:hover, .outline-btn:hover { transform:translateY(-2px); }
+    .icon-btn { background:rgba(255,255,255,.78); color:#53647c; box-shadow:0 5px 16px #33415512; }
+    .soft-btn { color:#8d5369; background:#fceaf0; border:1px solid #f5d6e1; }
+    .primary-btn { color:white; background:linear-gradient(135deg,#d77d9b,#bb5b7e); box-shadow:0 9px 22px #bd668333; }
+    .outline-btn { color:#52647d; background:#fff; border:1px solid var(--line); }
+    .layout { display:grid; grid-template-columns:minmax(0, 1.62fr) minmax(270px, .82fr); gap:17px; align-items:start; }
+    .main-card, .side-card { background:rgba(255,255,255,.82); border:1px solid rgba(255,255,255,.85); border-radius:27px; box-shadow:var(--shadow); overflow:hidden; backdrop-filter:blur(12px); }
+    .main-card { padding:16px; }
+    .side-card { padding:19px; }
+    .eyebrow { color:#c16d8b; font-size:11px; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+    .scene-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:5px 5px 13px; }
+    h1 { margin:5px 0 0; font-size:clamp(23px,3.2vw,34px); line-height:1.12; letter-spacing:-.04em; }
+    .scene-count { white-space:nowrap; border-radius:999px; padding:8px 11px; color:#8c5b70; background:#fceaf1; font-size:12px; font-weight:800; }
+    .world {
+      height:clamp(340px, 44vw, 465px); min-height:340px; position:relative; overflow:hidden; isolation:isolate;
+      border-radius:22px; background:linear-gradient(180deg,#162a48 0%,#35516e 48%,#a5bacb 100%);
+      transition:background 1s ease;
+    }
+    .world.day { background:linear-gradient(180deg,#9dc8e4 0%,#d7e9ed 57%,#eff3ef 100%); }
+    .world::before { content:""; position:absolute; inset:0; z-index:-3; opacity:.36; background:radial-gradient(ellipse at 50% 100%,#fff 0%,transparent 48%); }
+    .moon { position:absolute; width:64px; height:64px; border-radius:50%; top:36px; right:12%; background:#fff4d2; box-shadow:0 0 35px #fff3ce99,0 0 90px #fff3ce44; transition:all .8s; }
+    .day .moon { width:72px; height:72px; top:28px; right:12%; background:#ffe6a2; box-shadow:0 0 50px #fff4bfaa; }
+    .stars { position:absolute; inset:0; pointer-events:none; }
+    .star { position:absolute; color:#fff4cf; font-size:13px; text-shadow:0 0 10px #fff; animation:twinkle 2s ease-in-out infinite alternate; }
+    @keyframes twinkle { from{opacity:.35;transform:scale(.75)} to{opacity:1;transform:scale(1.2)} }
+    .day .star { opacity:0; }
+    .distant-hill { position:absolute; z-index:-2; left:-8%; right:-8%; bottom:75px; height:150px; background:#8ca7b4; border-radius:50% 50% 0 0 / 55% 55% 0 0; opacity:.7; }
+    .distant-hill::after { content:""; position:absolute; width:65%; height:125px; right:-5%; top:16px; border-radius:50% 50% 0 0; background:#7896a8; }
+    .town { position:absolute; left:0; right:0; bottom:73px; height:160px; display:flex; align-items:flex-end; justify-content:space-around; padding:0 4%; z-index:-1; }
+    .house { position:relative; width:16%; min-width:63px; height:85px; background:#506b7c; border:2px solid #d9e5e8; border-bottom:0; border-radius:5px 5px 0 0; box-shadow:inset 0 0 0 5px #ffffff0a; }
+    .house:nth-child(2){height:117px;width:19%;background:#627b86}
+    .house:nth-child(3){height:96px;background:#496579}
+    .house::before { content:""; position:absolute; left:-9px; right:-9px; top:-25px; height:32px; background:#e8edf0; clip-path:polygon(50% 0,100% 100%,0 100%); filter:drop-shadow(0 3px 1px #71899a); }
+    .window { position:absolute; width:15px; height:19px; top:24px; left:23%; background:#ffdb8d; border:2px solid #fff0c3; box-shadow:0 0 12px #ffd98b99; }
+    .window.two { left:auto; right:23%; }
+    .door { position:absolute; bottom:0; left:42%; width:19px; height:34px; background:#354a59; border:2px solid #c4d2d7; border-bottom:0; }
+    .foreground { position:absolute; z-index:1; bottom:0; left:0; right:0; height:100px; background:linear-gradient(180deg,#e9f1f1,#fff); clip-path:polygon(0 37%,12% 25%,25% 36%,39% 20%,52% 36%,67% 23%,82% 36%,100% 18%,100% 100%,0 100%); }
+    .tree { position:absolute; z-index:3; bottom:68px; left:8%; width:105px; height:175px; filter:drop-shadow(0 7px 8px #1b304633); cursor:pointer; transition:transform .25s; }
+    .tree:hover { transform:scale(1.04); }
+    .tree .layer { position:absolute; left:50%; transform:translateX(-50%); width:0;height:0; border-left:48px solid transparent;border-right:48px solid transparent;border-bottom:70px solid #2e826a; }
+    .tree .l1 {top:15px;border-left-width:34px;border-right-width:34px;border-bottom-width:55px}
+    .tree .l2 {top:48px;border-bottom-color:#28765f}
+    .tree .l3 {top:82px;border-bottom-color:#216b58}
+    .tree .trunk {position:absolute;top:142px;left:44px;width:18px;height:28px;background:#79523d;border-radius:3px}
+    .tree .bauble {position:absolute;width:10px;height:10px;border-radius:50%;background:#ffd67e;box-shadow:0 0 11px #ffe5a5;z-index:2}
+    .tree .b1{top:53px;left:46px}.tree .b2{top:92px;left:23px;background:#f2a4ba}.tree .b3{top:115px;left:72px;background:#f2a4ba}.tree .b4{top:119px;left:39px}
+    .tree .topper {position:absolute;z-index:3;top:0;left:42px;color:#ffe69b;font-size:27px;text-shadow:0 0 14px #ffe7a0}
+    .snowman { position:absolute; z-index:4; bottom:73px; right:9%; width:82px; height:110px; cursor:pointer; transition:transform .25s; }
+    .snowman:hover { transform:rotate(-5deg) scale(1.04); }
+    .snowman .body {position:absolute;bottom:0;left:10px;width:62px;height:61px;border-radius:50%;background:#fff;border:2px solid #dce8eb;box-shadow:inset -6px -5px 0 #e8f0f1}
+    .snowman .head {position:absolute;bottom:49px;left:19px;width:46px;height:44px;border-radius:50%;background:#fff;border:2px solid #dce8eb}
+    .snowman .eye {position:absolute;top:15px;left:13px;width:4px;height:5px;background:#42566b;border-radius:50%;box-shadow:14px 0 #42566b}
+    .snowman .nose {position:absolute;top:22px;left:21px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:14px solid #ed9a56}
+    .snowman .scarf {position:absolute;z-index:2;bottom:52px;left:19px;width:49px;height:9px;background:#d65e70;border-radius:8px;transform:rotate(-6deg)}
+    .snowman .hat {position:absolute;z-index:3;top:0;left:22px;width:39px;height:18px;background:#273b56;border-radius:5px 5px 1px 1px;transform:rotate(4deg)}
+    .snowman .hat::after{content:"";position:absolute;left:-6px;bottom:-4px;width:51px;height:6px;border-radius:4px;background:#273b56}
+    .road {position:absolute;z-index:2;bottom:0;left:0;right:0;height:96px;background:linear-gradient(180deg,#b6c7cf,#dce5e7);border-top:5px solid #fff;}
+    .road::after {content:"";position:absolute;left:0;right:0;top:46px;border-top:3px dashed #fff9;}
+    .ride-art { position:absolute; z-index:5; width:min(78%,650px); height:auto; left:50%; bottom:20px; transform:translateX(-50%); overflow:visible; filter:drop-shadow(0 11px 7px #263b5230); }
+    .world.ride .ride-art { animation:ride-bob 1.3s ease-in-out infinite; }
+    @keyframes ride-bob {0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)} }
+    .scene-caption { position:absolute; z-index:8; left:16px; top:15px; max-width:min(60%,410px); padding:12px 15px; border-radius:17px; background:#172a43d9; color:white; box-shadow:0 8px 22px #172a4330; backdrop-filter:blur(8px); }
+    .day .scene-caption {background:#fffdf0df;color:#46566a;}
+    .scene-caption strong {display:block;font-size:13px;letter-spacing:.02em;margin-bottom:3px}
+    .scene-caption span {font-size:12px;opacity:.9;line-height:1.4}
+    .world-hint {position:absolute;z-index:8;right:14px;top:16px;padding:8px 11px;background:#ffffffd9;border-radius:999px;color:#718096;font-size:11px;font-weight:800;}
+    .snow-layer {position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;}
+    .flake {position:absolute;top:-15px;color:#fff;font-size:10px;opacity:.85;animation:fall linear infinite;text-shadow:0 0 5px #fff;}
+    @keyframes fall {to{transform:translate3d(35px,500px,0) rotate(300deg)}}
+    .world.no-snow .snow-layer {display:none}
+    .stage-bottom {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px 3px;}
+    .progress-wrap {flex:1;min-width:0}
+    .progress-label {display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;font-weight:750;margin-bottom:7px}
+    .progress {height:8px;background:#edf0f4;border-radius:99px;overflow:hidden}
+    .progress > span {display:block;height:100%;width:0;background:linear-gradient(90deg,#edb4c8,#ca6c8e);border-radius:99px;transition:width .35s}
+    .nav-buttons {display:flex;gap:8px;}
+    .nav-buttons button {padding:10px 14px}
+    .dialogue {margin-top:14px;padding:15px 16px;border-radius:18px;background:linear-gradient(120deg,#fff4f7,#f7f3fb);border:1px solid #f6e4ec;display:flex;gap:12px;align-items:flex-start;}
+    .avatar {flex:0 0 39px;height:39px;border-radius:14px;background:#f4c6d6;display:grid;place-items:center;font-size:22px;}
+    .dialogue strong {display:block;color:#a85f79;font-size:12px;margin:1px 0 4px}
+    .dialogue p {margin:0;color:#58667a;font-size:13px;line-height:1.55;}
+    .side-card h2 {margin:0;font-size:18px;letter-spacing:-.02em}
+    .side-intro {font-size:12px;line-height:1.55;color:var(--muted);margin:6px 0 15px}
+    .control-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .control {min-height:70px;text-align:left;padding:11px;border:1px solid #edf0f4;border-radius:16px;background:#fff;color:var(--ink);transition:transform .18s,border .18s,box-shadow .18s;}
+    .control:hover {transform:translateY(-2px);border-color:#efc8d7;box-shadow:0 8px 20px #9d58701a}
+    .control .emoji {display:block;font-size:21px;margin-bottom:5px}
+    .control strong {display:block;font-size:11px}
+    .control small {color:var(--muted);font-size:10px}
+    .side-divider {height:1px;background:var(--line);margin:17px 0;}
+    .memory {display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:#fff5f7;border:1px solid #f7e4ea;}
+    .memory-icon {width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:#f7dce6;font-size:21px;flex:0 0 auto}
+    .memory strong {display:block;font-size:12px}
+    .memory span {display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.35}
+    .memory button {margin-left:auto;white-space:nowrap;padding:8px 10px;border:0;border-radius:999px;background:#d984a2;color:white;font-size:11px;font-weight:800}
+    .tiny-note {font-size:10px;color:#8895a7;line-height:1.5;margin:12px 2px 0}
+    .footer {text-align:center;color:#8995a6;font-size:11px;padding:20px 0 0}
+    .footer b {color:#bb718b}
+    .modal-backdrop {position:fixed;inset:0;z-index:50;background:#18283fb3;display:grid;place-items:center;padding:16px;backdrop-filter:blur(7px);}
+    .modal-backdrop[hidden] {display:none}
+    .modal {position:relative;width:min(570px,100%);max-height:min(88vh,820px);overflow:auto;background:#fffaf8;border-radius:25px;padding:25px;box-shadow:0 28px 80px #0d1a2c55;animation:pop .25s ease-out;}
+    @keyframes pop {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+    .close {position:absolute;right:14px;top:14px;width:35px;height:35px;border:0;border-radius:50%;background:#f6e9ed;color:#926175;font-size:19px;}
+    .modal h2 {margin:4px 36px 7px 0;font-size:25px;letter-spacing:-.04em;}
+    .modal .sub {margin:0 0 17px;color:var(--muted);font-size:12px;line-height:1.55;}
+    .letter {padding:23px 21px;border-radius:17px;border:1px solid #f0d8df;background:repeating-linear-gradient(#fffaf5,#fffaf5 31px,#f6e7e7 32px);color:#5a4c54;font-family:Georgia,serif;font-size:14px;line-height:1.82;}
+    .letter .letter-title {text-align:center;color:#be6d8c;font-family:ui-rounded,system-ui,sans-serif;font-size:20px;font-weight:900;letter-spacing:.03em;margin-bottom:14px;}
+    .letter p {margin:0 0 12px}
+    .letter .sign {text-align:right;color:#b96583;font-weight:bold;font-style:italic;margin-top:20px}
+    .gift-art {text-align:center;font-size:55px;line-height:1;margin:7px 0 13px;filter:drop-shadow(0 8px 8px #d58da044)}
+    .message-form {display:grid;gap:9px}
+    .message-form input,.message-form textarea {width:100%;border:1px solid #e7eaf0;border-radius:13px;background:#fff;padding:11px 13px;color:var(--ink);font-size:13px;}
+    .message-form textarea {min-height:105px;resize:vertical;line-height:1.5}
+    .message-form .form-actions {display:flex;gap:8px;flex-wrap:wrap}
+    .message-list {display:grid;gap:9px;margin-top:16px;}
+    .empty {padding:19px 13px;border:1px dashed #e5cad4;border-radius:15px;color:#8995a6;font-size:12px;text-align:center;background:#fff}
+    .message-item {padding:12px 13px;border:1px solid #eee8ec;border-radius:14px;background:#fff;}
+    .message-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9a8790;font-size:10px;margin-bottom:7px;}
+    .message-body {font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:#4e5c70;}
+    .delete-msg {border:0;background:transparent;color:#bc718a;font-weight:800;font-size:10px;padding:3px 0 0;}
+    .toast {position:fixed;left:50%;bottom:22px;z-index:80;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;background:#25384e;color:#fff;font-size:12px;font-weight:750;box-shadow:0 10px 28px #192a4044;transition:all .25s;max-width:calc(100% - 30px);text-align:center;}
+    .toast.show {opacity:1;transform:translate(-50%,0)}
+    .spark {position:absolute;z-index:12;pointer-events:none;font-size:18px;animation:sparkle .9s ease-out forwards;}
+    @keyframes sparkle {0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-45px) scale(1.4)}}
+    .world.cry .rider-teo .tear {opacity:1;}
+    .rider-teo .tear {opacity:0;transition:opacity .2s;}
+    @media (max-width:850px) {
+      .layout {grid-template-columns:1fr;}
+      .side-card {order:2}
+      .world {height:420px}
+    }
+    @media (max-width:540px) {
+      .app {width:calc(100% - 18px);margin:10px auto 28px}
+      .topbar {align-items:flex-start}
+      .brand-copy strong {font-size:13px}
+      .brand-copy span {font-size:10px}
+      .brand-mark {width:39px;height:39px}
+      .icon-btn {padding:9px 11px;font-size:12px}
+      .main-card {padding:10px;border-radius:21px}
+      .side-card {padding:15px;border-radius:21px}
+      .world {height:365px;min-height:365px;border-radius:17px}
+      .scene-caption {left:10px;top:10px;padding:9px 11px;max-width:66%}
+      .scene-caption strong {font-size:11px}
+      .scene-caption span {font-size:10px}
+      .world-hint {right:9px;top:10px;font-size:9px;padding:7px 8px}
+      .tree {left:2%;transform:scale(.78);transform-origin:bottom left}
+      .snowman {right:0;transform:scale(.78);transform-origin:bottom right}
+      .ride-art {width:94%;bottom:24px}
+      .stage-bottom {align-items:stretch;flex-direction:column}
+      .nav-buttons {justify-content:stretch}
+      .nav-buttons button {flex:1}
+      .dialogue {padding:12px}
+      .modal {padding:20px 16px;border-radius:21px}
+      .letter {padding:18px 15px;font-size:13px}
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">🎄</div>
+        <div class="brand-copy"><strong>MỘT CHUYẾN ĐI CÙNG TÈO</strong><span>Christmas little adventure · 25.12.2026</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" aria-pressed="false" title="Bật hoặc tắt âm thanh">♪ Âm thanh: tắt</button>
+        <button class="icon-btn" id="themeBtn" aria-pressed="false" title="Đổi trời sáng hoặc tối">☀️ Ban ngày</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="main-card" aria-label="Chuyến đi Giáng Sinh">
+        <div class="scene-head">
+          <div><div class="eyebrow">A tiny christmas story</div><h1 id="sceneTitle">Tèo chờ Trúc dưới mái hiên</h1></div>
+          <div class="scene-count" id="sceneCount">Trạm 1 / 6</div>
+        </div>
+
+        <div class="world" id="world">
+          <div class="moon"></div>
+          <div class="stars" id="stars"></div>
+          <div class="distant-hill"></div>
+          <div class="town" aria-hidden="true">
+            <div class="house"><i class="window"></i><i class="window two"></i><i class="door"></i></div>
+            <div class="house"><i class="window"></i><i class="window two"></i><i class="door"></i></div>
+            <div class="house"><i class="window"></i><i class="window two"></i><i class="door"></i></div>
+            <div class="house"><i class="window"></i><i class="window two"></i><i class="door"></i></div>
+          </div>
+          <div class="tree" id="tree" role="button" tabindex="0" aria-label="Chạm vào cây thông để bật đèn">
+            <span class="topper">★</span><i class="layer l1"></i><i class="layer l2"></i><i class="layer l3"></i><i class="trunk"></i><i class="bauble b1"></i><i class="bauble b2"></i><i class="bauble b3"></i><i class="bauble b4"></i>
+          </div>
+          <div class="snowman" id="snowman" role="button" tabindex="0" aria-label="Chạm vào người tuyết">
+            <i class="body"></i><i class="head"></i><i class="eye"></i><i class="nose"></i><i class="scarf"></i><i class="hat"></i>
+          </div>
+          <div class="foreground"></div>
+          <div class="road"></div>
+          <div class="scene-caption"><strong id="sceneTag">ĐIỂM ĐÓN KHÁCH</strong><span id="sceneShort">Tèo đã nổ máy chiếc Cub đỏ và đang đợi bà đó!</span></div>
+          <div class="world-hint" id="worldHint">✦ Chạm ngôi sao nha</div>
+          <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+          <svg class="ride-art" viewBox="0 0 760 360" role="img" aria-label="Tèo đội nón đen chở Trúc đội nón hồng trên chiếc xe Cub đỏ">
+            <defs>
+              <linearGradient id="redPaint" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f17671"/><stop offset=".55" stop-color="#d7444c"/><stop offset="1" stop-color="#a92e3a"/></linearGradient>
+              <linearGradient id="pinkPaint" x1="0" x2="1"><stop offset="0" stop-color="#ffe1ea"/><stop offset="1" stop-color="#e99ab7"/></linearGradient>
+            </defs>
+            <!-- Trúc ngồi phía sau: nón hồng -->
+            <g class="rider-truc">
+              <path d="M265 171 Q255 133 278 111 Q300 90 327 108 Q348 125 341 164 L330 208 L278 205Z" fill="#171e2b"/>
+              <path d="M278 148 Q282 116 312 115 Q343 119 343 151 L338 174 Q320 190 288 172Z" fill="#f4c3a9"/>
+              <path d="M272 141 Q268 107 301 96 Q337 88 354 121 L348 145 Q325 128 299 130 Q285 130 272 141Z" fill="#ed9fbc" stroke="#b85f83" stroke-width="5"/>
+              <path d="M292 150 Q300 144 307 150 M322 150 Q330 144 336 150" fill="none" stroke="#3d4050" stroke-width="4" stroke-linecap="round"/>
+              <path d="M309 165 Q319 174 330 163" fill="none" stroke="#bd6679" stroke-width="3" stroke-linecap="round"/>
+              <rect x="298" y="176" width="24" height="25" rx="10" fill="#efc0a8"/>
+              <path d="M284 194 Q304 181 339 196 L370 250 L289 260 L268 226Z" fill="url(#pinkPaint)" stroke="#d987a5" stroke-width="4"/>
+              <path d="M287 207 L253 231 L269 248" fill="none" stroke="#f1c2ad" stroke-width="14" stroke-linecap="round"/>
+              <path d="M336 207 L357 226" fill="none" stroke="#f1c2ad" stroke-width="13" stroke-linecap="round"/>
+            </g>
+            <!-- Tèo ngồi trước: nón đen -->
+            <g class="rider-teo">
+              <path d="M391 146 Q390 106 422 91 Q459 81 480 114 L482 173 L452 205 L398 185Z" fill="#292733"/>
+              <path d="M398 132 Q403 103 432 102 Q462 102 470 133 L466 168 Q444 188 411 166Z" fill="#e9b99e"/>
+              <path d="M389 125 Q390 90 431 80 Q474 76 488 112 L482 132 Q453 118 425 119 Q405 119 389 134Z" fill="#202534" stroke="#111a28" stroke-width="5"/>
+              <path d="M408 143 Q416 136 424 143 M444 143 Q452 136 460 143" fill="none" stroke="#303849" stroke-width="4" stroke-linecap="round"/>
+              <path d="M424 158 Q437 173 452 157" fill="none" stroke="#b75e70" stroke-width="4" stroke-linecap="round"/>
+              <path class="tear" d="M418 151 Q411 163 418 171 Q425 164 418 151Z" fill="#6dc7e8"/>
+              <path class="tear" d="M456 151 Q449 163 456 171 Q463 164 456 151Z" fill="#6dc7e8"/>
+              <rect x="423" y="171" width="27" height="28" rx="10" fill="#e6b89c"/>
+              <path d="M397 193 Q434 174 473 196 L495 252 L387 256 L378 222Z" fill="#344b62" stroke="#263c54" stroke-width="4"/>
+              <path d="M397 208 L371 230 L390 242" fill="none" stroke="#e8b99e" stroke-width="14" stroke-linecap="round"/>
+              <path d="M468 208 L495 220" fill="none" stroke="#e8b99e" stroke-width="13" stroke-linecap="round"/>
+            </g>
+            <!-- Cub đỏ 50cc -->
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="235" cy="276" r="58" fill="#263444"/><circle cx="235" cy="276" r="42" fill="#e8edf0" stroke="#647889" stroke-width="7"/><circle cx="235" cy="276" r="11" fill="#8799a6"/>
+              <circle cx="551" cy="276" r="58" fill="#263444"/><circle cx="551" cy="276" r="42" fill="#e8edf0" stroke="#647889" stroke-width="7"/><circle cx="551" cy="276" r="11" fill="#8799a6"/>
+              <path d="M235 276 L320 213 L420 246 L551 276" fill="none" stroke="#8c9aa5" stroke-width="10"/>
+              <path d="M319 214 L355 270 L420 246" fill="none" stroke="#526778" stroke-width="8"/>
+              <path d="M318 211 Q333 187 365 191 L424 200 Q449 207 455 231 L432 255 L355 254 Q324 248 311 228Z" fill="url(#redPaint)" stroke="#9d3540" stroke-width="5"/>
+              <path d="M358 191 Q368 173 402 177 L428 186 L421 203 L365 204Z" fill="#212b39" stroke="#161f2b" stroke-width="4"/>
+              <path d="M452 225 Q475 211 502 223 L533 244 L525 259 L462 258Z" fill="url(#redPaint)" stroke="#a63741" stroke-width="5"/>
+              <path d="M507 225 L527 182 L549 171" fill="none" stroke="#c7d0d5" stroke-width="10"/>
+              <path d="M526 183 L564 177" fill="none" stroke="#273747" stroke-width="8"/>
+              <path d="M541 167 Q560 151 579 166 Q585 180 571 189 L545 186Z" fill="#fff0c1" stroke="#d0a85d" stroke-width="4"/>
+              <path d="M536 175 L521 164" fill="none" stroke="#8b9aa5" stroke-width="7"/>
+              <path d="M211 225 Q231 201 270 205 L294 215 L286 232 L244 237Z" fill="#e04b53" stroke="#a93742" stroke-width="4"/>
+              <path d="M185 232 Q212 214 245 220" fill="none" stroke="#d8e1e5" stroke-width="8"/>
+              <path d="M468 257 L487 276" fill="none" stroke="#273747" stroke-width="8"/>
+              <path d="M314 254 L299 275" fill="none" stroke="#273747" stroke-width="8"/>
+              <path d="M390 259 L388 278" fill="none" stroke="#263747" stroke-width="8"/>
+              <path d="M365 264 L417 264" fill="none" stroke="#293b4b" stroke-width="10"/>
+              <path d="M415 260 L440 260" fill="none" stroke="#d5dfe3" stroke-width="4"/>
+              <path d="M345 202 L360 202" stroke="#ffe9ae" stroke-width="4"/>
+              <text x="376" y="236" font-size="14" font-weight="900" fill="#fff1d8" text-anchor="middle">CUB</text>
+              <text x="377" y="249" font-size="8" font-weight="800" fill="#ffe1e1" text-anchor="middle">50cc</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stage-bottom">
+          <div class="progress-wrap"><div class="progress-label"><span>Hành trình của hai đứa</span><span id="progressText">0%</span></div><div class="progress"><span id="progressBar"></span></div></div>
+          <div class="nav-buttons"><button class="outline-btn" id="prevBtn" disabled>← Trước</button><button class="primary-btn" id="nextBtn">Bắt đầu →</button></div>
+        </div>
+        <div class="dialogue" aria-live="polite"><div class="avatar" id="dialogueAvatar">🧑🏻‍🦱</div><div><strong id="speaker">Tèo nói</strong><p id="dialogueText">“Trúc ơiii! Tèo tới đón bà rồi nè. Đội nón hồng lên, mình đi ngắm Noel thôi!”</p></div></div>
+      </section>
+
+      <aside class="side-card">
+        <div class="eyebrow">Bảng điều khiển</div>
+        <h2>Muốn nghịch gì nè?</h2>
+        <p class="side-intro">Trong lúc đi chơi, bà có thể chạm vào những món đồ trong khung cảnh hoặc thử mấy nút nhỏ này nha.</p>
+        <div class="control-grid">
+          <button class="control" id="hornBtn"><span class="emoji">📣</span><strong>Bấm còi xe</strong><small>Beep beep!</small></button>
+          <button class="control" id="laughBtn"><span class="emoji">😆</span><strong>Tèo cười</strong><small>Cười tít mắt</small></button>
+          <button class="control" id="cryBtn"><span class="emoji">🥺</span><strong>Tèo khóc nhè</strong><small>Dỗ hay chọc Tèo?</small></button>
+          <button class="control" id="snowBtn"><span class="emoji">❄️</span><strong>Tuyết rơi</strong><small>Bật / tắt tuyết</small></button>
+          <button class="control" id="starBtn"><span class="emoji">⭐</span><strong>Ước với sao</strong><small>Chạm một điều ước</small></button>
+          <button class="control" id="exploreBtn"><span class="emoji">🏙️</span><strong>Ngắm phố</strong><small>Khám phá quanh đây</small></button>
+        </div>
+        <div class="side-divider"></div>
+        <div class="memory">
+          <div class="memory-icon">💌</div>
+          <div><strong>Hộp thư của hai đứa</strong><span>Gửi Tèo một lời nhắn, cất lại trên trình duyệt này.</span></div>
+          <button id="mailBtn">Mở thư</button>
+        </div>
+        <p class="tiny-note">Tin nhắn được lưu trong bộ nhớ trình duyệt trên thiết bị này. Muốn dùng chung giữa hai người hoặc nhiều thiết bị thì cần kết nối thêm cơ sở dữ liệu trực tuyến.</p>
+        <div class="side-divider"></div>
+        <div class="eyebrow">Đích đến cuối cùng</div>
+        <div class="memory" style="background:#fff9ec;border-color:#f2e8cb">
+          <div class="memory-icon" style="background:#fff0c8">🎁</div>
+          <div><strong>Món quà bí mật</strong><span id="giftStatus">Đi hết chuyến đi để mở món quà nha.</span></div>
+          <button id="giftBtn" disabled style="background:#c4c9d1">Đang khóa</button>
+        </div>
+      </aside>
+    </main>
+    <footer class="footer">Được làm bằng một chút tuyết, một chiếc Cub đỏ và thật nhiều <b>thương mến</b> · Tèo × Trúc</footer>
+  </div>
+
+  <!-- Hộp quà -->
+  <div class="modal-backdrop" id="giftModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <button class="close" data-close="giftModal" aria-label="Đóng">×</button>
+      <div class="gift-art">🎁✨</div>
+      <div class="eyebrow" style="text-align:center">A little gift for you</div>
+      <h2 id="giftTitle" style="text-align:center;margin-right:0">Merry Christmas, Tèo!</h2>
+      <p class="sub" style="text-align:center">Hộp quà nhỏ này có một lời nhắn mà Trúc muốn gửi Tèo.</p>
+      <article class="letter">
+        <div class="letter-title">🎄 Gửi Tèo của tui 🎄</div>
+        <p>Tèo ơiii,</p>
+        <p>Cảm ơn Tèo vì đã chở tui đi một vòng thành phố mùa Giáng Sinh nha. Chuyến đi có chiếc Cub đỏ, có tuyết rơi, có cây thông sáng đèn, có người tuyết và có cả một Tèo lúc nào cũng thích đi chơi, hay cười rồi đôi khi lại mít ướt nữa.</p>
+        <p>Tui cũng có chuyện muốn thú nhận nè. Tui biết đôi khi tui ngáo, ngố, khùng khùng, nói chuyện hơi tưng tửng và chưa được chững chạc cho lắm. Nhưng mà tui như vậy tui quen rồi, tui chưa chững chạc được ngay đâu, nên Tèo thông cảm cho tui nha.</p>
+        <p>Tui không hứa lúc nào mình cũng hoàn hảo, nhưng tui sẽ cố gắng để ý lời nói và hành động của mình hơn. Nếu có điều gì tui làm khiến Tèo khó chịu, Tèo cứ nói với tui nha. Đừng ngại đâu, tui muốn được biết để hiểu Tèo hơn và sửa những điều mình có thể sửa.</p>
+        <p>Mong Tèo luôn vui vẻ, được đi đến những nơi mình thích, gặp thật nhiều điều dễ thương và giữ mãi nụ cười hay ho của Tèo. Còn nếu có hôm nào Tèo buồn hay muốn khóc nhè thì cũng không sao hết, cứ là Tèo thôi.</p>
+        <p>Chúc Tèo một mùa Giáng Sinh ấm áp, bình an và có thật nhiều kỷ niệm đẹp. Cảm ơn vì đã cho tui một chuyến đi thật xinh.</p>
+        <p class="sign">Từ Trúc, người ngồi sau chiếc Cub đỏ 💗</p>
+      </article>
+      <div style="display:flex;justify-content:center;margin-top:15px"><button class="primary-btn" data-close="giftModal">Cất lá thư lại ♡</button></div>
+    </section>
+  </div>
+
+  <!-- Hộp thư -->
+  <div class="modal-backdrop" id="mailModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+      <button class="close" data-close="mailModal" aria-label="Đóng">×</button>
+      <div class="eyebrow">Private little mailbox</div>
+      <h2 id="mailTitle">Hộp thư gửi Tèo 💌</h2>
+      <p class="sub">Có điều gì muốn kể Tèo thì viết vào đây nha. Tin nhắn sẽ được lưu trên trình duyệt của thiết bị này.</p>
+      <form class="message-form" id="messageForm">
+        <input id="messageName" maxlength="40" placeholder="Tên người gửi (ví dụ: Trúc)" value="Trúc" aria-label="Tên người gửi">
+        <textarea id="messageText" maxlength="1200" placeholder="Tèo ơi, tui muốn nhắn bà điều này..." required aria-label="Nội dung tin nhắn"></textarea>
+        <div class="form-actions"><button class="primary-btn" type="submit">Gửi lời nhắn ♡</button><button class="outline-btn" type="button" id="exportBtn">Tải tin nhắn</button></div>
+      </form>
+      <div class="side-divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong style="font-size:13px">Những lời nhắn đã cất</strong><span id="messageCount" style="font-size:11px;color:#9a8790">0 tin nhắn</span></div>
+      <div class="message-list" id="messageList"><div class="empty">Chưa có lời nhắn nào. Viết lời đầu tiên cho Tèo nha!</div></div>
+    </section>
+  </div>
+
+  <!-- Khám phá -->
+  <div class="modal-backdrop" id="exploreModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="exploreTitle">
+      <button class="close" data-close="exploreModal" aria-label="Đóng">×</button>
+      <div class="eyebrow">Look around</div>
+      <h2 id="exploreTitle">Thành phố đêm nay có gì?</h2>
+      <p class="sub" id="exploreText">Đèn vàng đang sáng trong những ô cửa sổ. Tuyết đậu trên mái nhà, còn chiếc Cub đỏ đang đợi hai đứa mình.</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+        <div style="padding:15px 7px;border-radius:14px;background:#edf4f7"><div style="font-size:28px">🏠</div><b style="font-size:11px">Nhà nhỏ</b></div>
+        <div style="padding:15px 7px;border-radius:14px;background:#edf4f7"><div style="font-size:28px">🎄</div><b style="font-size:11px">Phố Noel</b></div>
+        <div style="padding:15px 7px;border-radius:14px;background:#edf4f7"><div style="font-size:28px">☃️</div><b style="font-size:11px">Người tuyết</b></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="primary-btn" data-close="exploreModal">Đi tiếp thôi →</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const scenes = [
+        { title:'Tèo chờ Trúc dưới mái hiên', tag:'ĐIỂM ĐÓN KHÁCH', short:'Tèo đã nổ máy chiếc Cub đỏ và đang đợi bà đó!', speaker:'Tèo nói', avatar:'🧑🏻‍🦱', text:'“Trúc ơiii! Tèo tới đón bà rồi nè. Đội nón hồng lên, mình đi ngắm Noel thôi!”', hint:'✦ Chạm ngôi sao nha', ride:false, explore:'Tèo dựng chiếc Cub đỏ cạnh mái hiên có treo vòng nguyệt quế. Tèo đội nón đen, còn chiếc nón hồng đã được chuẩn bị sẵn cho Trúc.' },
+        { title:'Lên Cub đỏ, mình đi thôi!', tag:'KHỞI HÀNH', short:'Nón đen của Tèo, nón hồng của Trúc. Sẵn sàng chưa?', speaker:'Trúc nói', avatar:'👧🏻', text:'“Tèo chạy từ từ thôi nha! Tui muốn ngắm hết mấy dây đèn ngoài phố cơ.”', hint:'✦ Beep beep rồi xuất phát', ride:true, explore:'Chiếc Cub đỏ 50cc lăn bánh trên con đường phủ tuyết trắng. Tèo cười tít mắt, còn Trúc ngồi sau ngắm những dây đèn Giáng Sinh.' },
+        { title:'Phố đèn vàng lung linh', tag:'PHỐ GIÁNG SINH', short:'Nhà nhà lên đèn, cây thông sáng rực cả con phố.', speaker:'Tèo nói', avatar:'🧑🏻‍🦱', text:'“Bà nhìn bên kia kìa! Có cửa hàng bánh gừng với cây thông to ơi là to. Tèo muốn ghé hết mọi chỗ luôn!”', hint:'✦ Chạm cây thông để bật đèn', ride:true, explore:'Những ngôi nhà nhỏ nép bên đường, cửa sổ sáng màu mật ong. Có một cây thông cao treo đầy quả châu và một con phố rực rỡ ánh đèn.' },
+        { title:'Tèo bỗng dưng khóc nhè', tag:'TRẠM NGƯỜI TUYẾT', short:'Ơ kìa, Tèo đang nhìn chú người tuyết mà mắt long lanh...', speaker:'Tèo nói', avatar:'🥺', text:'“Hic... người tuyết dễ thương quá trời. Tèo muốn đem bạn ấy đi chơi cùng...”', hint:'✦ Chạm người tuyết hoặc dỗ Tèo', ride:false, explore:'Bên góc công viên có một chú người tuyết đội chiếc mũ đen, quàng khăn đỏ. Tèo nhìn mãi rồi tự nhiên mít ướt vì thấy bạn ấy đáng yêu quá.' },
+        { title:'Công viên phủ đầy tuyết', tag:'CÔNG VIÊN MÙA ĐÔNG', short:'Hai đứa xuống xe ngắm tuyết, chụp hình và nghịch đèn sao.', speaker:'Tèo nói', avatar:'😆', text:'“Chụp cho Tèo tấm hình nha! Tèo hứa sẽ cười thật tươi... trừ lúc Tèo lại khóc nhè.”', hint:'✦ Nhấn các ngôi sao để lấp lánh', ride:false, explore:'Công viên yên bình với tuyết phủ trên những tán cây, đèn dây lấp lánh và một cây thông khổng lồ. Đây là nơi đẹp nhất để lưu lại một tấm ảnh kỷ niệm.' },
+        { title:'Một món quà dưới cây thông', tag:'ĐÍCH ĐẾN CUỐI CÙNG', short:'Tèo tìm thấy một hộp quà nhỏ dành cho người ngồi sau chiếc Cub đỏ.', speaker:'Trúc nói', avatar:'💗', text:'“Tèo ơi, chuyến đi hôm nay vui ghê. Tui có một món quà muốn gửi bà nè...”', hint:'✦ Mở món quà bí mật nha', ride:false, explore:'Dưới gốc cây thông lớn là một hộp quà hồng thắt nơ. Tấm thiệp bên trong là lời Trúc muốn gửi Tèo sau chuyến đi Giáng Sinh này.' }
+      ];
+      let current = 0;
+      let snowOn = true;
+      let isDay = false;
+      let soundOn = false;
+      let isCrying = false;
+      let toastTimer;
+      let audioContext = null;
+      const $ = id => document.getElementById(id);
+      const world = $('world');
+      const toastEl = $('toast');
+
+      function toast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+      function updateScene() {
+        const s = scenes[current];
+        $('sceneTitle').textContent = s.title;
+        $('sceneTag').textContent = s.tag;
+        $('sceneShort').textContent = s.short;
+        $('speaker').textContent = s.speaker;
+        $('dialogueAvatar').textContent = s.avatar;
+        $('dialogueText').textContent = s.text;
+        $('sceneCount').textContent = `Trạm ${current + 1} / ${scenes.length}`;
+        $('worldHint').textContent = s.hint;
+        $('progressText').textContent = `${Math.round(current / (scenes.length - 1) * 100)}%`;
+        $('progressBar').style.width = `${current / (scenes.length - 1) * 100}%`;
+        $('prevBtn').disabled = current === 0;
+        $('nextBtn').textContent = current === scenes.length - 1 ? 'Đã đến nơi ✓' : (current === 0 ? 'Bắt đầu →' : 'Tiếp theo →');
+        $('nextBtn').disabled = current === scenes.length - 1;
+        world.classList.toggle('ride', s.ride);
+        $('giftBtn').disabled = current !== scenes.length - 1;
+        $('giftBtn').textContent = current === scenes.length - 1 ? 'Mở quà' : 'Đang khóa';
+        $('giftBtn').style.background = current === scenes.length - 1 ? '#d984a2' : '#c4c9d1';
+        $('giftStatus').textContent = current === scenes.length - 1 ? 'Đã đến đích! Món quà đang chờ bà.' : `Còn ${scenes.length - 1 - current} trạm nữa là tới món quà.`;
+        $('exploreText').textContent = s.explore;
+        world.classList.toggle('day', isDay);
+        world.classList.toggle('no-snow', !snowOn);
+        world.classList.toggle('cry', isCrying);
+      }
+      function nextScene() { if (current < scenes.length - 1) { current++; isCrying = false; updateScene(); if (soundOn) beep(560, .09); } }
+      function prevScene() { if (current > 0) { current--; isCrying = false; updateScene(); } }
+
+      // Tạo sao, tuyết bằng CSS để website không cần tải thư viện ngoài.
+      const stars = $('stars');
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement('span');
+        el.className = 'star'; el.textContent = i % 4 === 0 ? '✦' : '·';
+        el.style.left = `${(i * 37 + 7) % 97}%`; el.style.top = `${(i * 23 + 6) % 62}%`;
+        el.style.animationDelay = `${(i % 7) * .27}s`; el.style.fontSize = `${8 + (i % 3) * 5}px`;
+        stars.appendChild(el);
+      }
+      const snowLayer = $('snowLayer');
+      for (let i = 0; i < 42; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'flake'; flake.textContent = i % 5 === 0 ? '❄' : '•';
+        flake.style.left = `${(i * 29 + 3) % 100}%`;
+        flake.style.animationDuration = `${5 + (i % 8) * 1.25}s`;
+        flake.style.animationDelay = `${-(i % 11) * 1.3}s`;
+        flake.style.fontSize = `${7 + (i % 4) * 3}px`;
+        snowLayer.appendChild(flake);
+      }
+
+      function sparkleAt(element) {
+        const rect = element.getBoundingClientRect();
+        const spark = document.createElement('span');
+        spark.className = 'spark'; spark.textContent = ['✨','⭐','💫','❄️'][Math.floor(Math.random()*4)];
+        spark.style.left = `${rect.left + rect.width / 2 - 9}px`;
+        spark.style.top = `${rect.top + rect.height / 2 - 9}px`;
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 950);
+      }
+      function getAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioContext) audioContext = new AudioCtx();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        return audioContext;
+      }
+      function beep(freq = 520, duration = .12) {
+        if (!soundOn) return;
+        const ctx = getAudio(); if (!ctx) return;
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.07, ctx.currentTime + .015);
+        gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + duration);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration + .02);
+      }
+      function toggleTheme() {
+        isDay = !isDay; world.classList.toggle('day', isDay);
+        $('themeBtn').textContent = isDay ? '🌙 Ban đêm' : '☀️ Ban ngày';
+        $('themeBtn').setAttribute('aria-pressed', String(isDay));
+        toast(isDay ? 'Bầu trời sáng lên rồi nè ☀️' : 'Thành phố lên đèn, đêm Noel tới rồi 🌙');
+      }
+      function toggleSnow() {
+        snowOn = !snowOn; world.classList.toggle('no-snow', !snowOn);
+        $('snowBtn').querySelector('small').textContent = snowOn ? 'Đang rơi nhẹ' : 'Đã tạm dừng';
+        toast(snowOn ? 'Tuyết lại rơi rồi! ❄️' : 'Tuyết tạm nghỉ một chút nha.');
+      }
+      function makeCry() {
+        isCrying = !isCrying; world.classList.toggle('cry', isCrying);
+        $('dialogueAvatar').textContent = isCrying ? '🥺' : scenes[current].avatar;
+        $('speaker').textContent = isCrying ? 'Tèo đang mếu' : scenes[current].speaker;
+        $('dialogueText').textContent = isCrying ? '“Hic hic... Tèo không khóc đâu... chỉ là tuyết bay vào mắt thôi...”' : scenes[current].text;
+        $('cryBtn').querySelector('small').textContent = isCrying ? 'Dỗ Tèo đi nè' : 'Dỗ hay chọc Tèo?';
+        toast(isCrying ? 'Tèo bắt đầu khóc nhè rồi 🥺' : 'Tèo nín rồi, lại cười toe toét!');
+      }
+      function laugh() {
+        isCrying = false; world.classList.remove('cry');
+        $('dialogueAvatar').textContent = '😆'; $('speaker').textContent = 'Tèo cười';
+        $('dialogueText').textContent = ['“Hahaha! Đi chơi vui quá trời luôn!”','“Tèo cười xíu thôi... mà mắc cười thiệt á!”','“Bà chụp hình nhanh đi, Tèo đang có dáng đẹp!”'][Math.floor(Math.random()*3)];
+        sparkleAt($('dialogueAvatar')); beep(680,.1); setTimeout(()=>beep(820,.12),110);
+      }
+      $('nextBtn').addEventListener('click', nextScene);
+      $('prevBtn').addEventListener('click', prevScene);
+      $('themeBtn').addEventListener('click', toggleTheme);
+      $('snowBtn').addEventListener('click', toggleSnow);
+      $('cryBtn').addEventListener('click', makeCry);
+      $('laughBtn').addEventListener('click', laugh);
+      $('hornBtn').addEventListener('click', () => { toast('BÍP BÍP! Cub đỏ xin đường nè!'); beep(720,.16); setTimeout(()=>beep(540,.18),170); });
+      $('starBtn').addEventListener('click', () => { sparkleAt($('starBtn')); toast('Điều ước đã được gửi lên những vì sao ⭐'); beep(880,.18); });
+      $('exploreBtn').addEventListener('click', () => openModal('exploreModal'));
+      $('tree').addEventListener('click', () => { sparkleAt($('tree')); toast('Cây thông sáng lấp lánh rồi! 🎄'); });
+      $('tree').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('tree').click(); } });
+      $('snowman').addEventListener('click', () => { $('snowman').style.transform = 'rotate(9deg)'; setTimeout(()=>$('snowman').style.transform='',350); toast('Người tuyết: “Chúc hai bạn Noel vui vẻ!” ☃️'); });
+      $('snowman').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('snowman').click(); } });
+      $('soundBtn').addEventListener('click', () => {
+        soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '♪ Âm thanh: bật' : '♪ Âm thanh: tắt';
+        $('soundBtn').setAttribute('aria-pressed', String(soundOn));
+        if (soundOn) { beep(660,.12); toast('Đã bật âm thanh tương tác.'); } else toast('Đã tắt âm thanh.');
+      });
+      $('mailBtn').addEventListener('click', () => { renderMessages(); openModal('mailModal'); });
+      $('giftBtn').addEventListener('click', () => { if (current === scenes.length - 1) openModal('giftModal'); });
+
+      function openModal(id) { $(id).hidden = false; const focusable = $(id).querySelector('button, input, textarea'); if (focusable) setTimeout(()=>focusable.focus(),30); }
+      function closeModal(id) { $(id).hidden = true; }
+      document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', e => { if (e.target === backdrop) backdrop.hidden = true; }));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop:not([hidden])').forEach(m => m.hidden = true); });
+
+      // Hộp thư lưu cục bộ bằng localStorage; không gửi dữ liệu ra máy chủ.
+      const STORAGE_KEY = 'teo-truc-christmas-messages-v1';
+      function readMessages() {
+        try { const raw = localStorage.getItem(STORAGE_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; }
+        catch (err) { return []; }
+      }
+      function writeMessages(messages) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); return true; }
+        catch (err) { toast('Trình duyệt không cho lưu. Bà thử bật quyền lưu dữ liệu nha.'); return false; }
+      }
+      function renderMessages() {
+        const list = $('messageList'); const messages = readMessages();
+        $('messageCount').textContent = `${messages.length} tin nhắn`;
+        list.replaceChildren();
+        if (!messages.length) { const empty = document.createElement('div'); empty.className='empty'; empty.textContent='Chưa có lời nhắn nào. Viết lời đầu tiên cho Tèo nha!'; list.appendChild(empty); return; }
+        messages.slice().reverse().forEach(message => {
+          const card = document.createElement('article'); card.className='message-item';
+          const meta = document.createElement('div'); meta.className='message-meta';
+          const who = document.createElement('strong'); who.textContent = message.name || 'Trúc';
+          const when = document.createElement('span'); when.textContent = message.date || '';
+          meta.append(who, when);
+          const body = document.createElement('div'); body.className='message-body'; body.textContent = message.text || '';
+          const remove = document.createElement('button'); remove.className='delete-msg'; remove.textContent='Xóa lời nhắn';
+          remove.addEventListener('click', () => { const updated = readMessages().filter(item => item.id !== message.id); if (writeMessages(updated)) { renderMessages(); toast('Đã cất gọn lời nhắn này.'); } });
+          card.append(meta, body, remove); list.appendChild(card);
+        });
+      }
+      $('messageForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const text = $('messageText').value.trim(); const name = $('messageName').value.trim() || 'Trúc';
+        if (!text) { $('messageText').focus(); return; }
+        const messages = readMessages();
+        messages.push({ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, name, text, date: new Date().toLocaleString('vi-VN') });
+        if (writeMessages(messages)) { $('messageText').value=''; renderMessages(); toast('Đã gửi và cất lời nhắn cho Tèo 💌'); }
+      });
+      $('exportBtn').addEventListener('click', () => {
+        const messages = readMessages();
+        if (!messages.length) { toast('Chưa có tin nhắn nào để tải.'); return; }
+        const content = messages.map(m => `[${m.date}] ${m.name}\n${m.text}`).join('\n\n--------------------\n\n');
+        const blob = new Blob([`HỘP THƯ TÈO × TRÚC\n\n${content}`], {type:'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='hop-thu-teo-va-truc.txt'; a.click(); URL.revokeObjectURL(url);
+        toast('Đã tải bản lưu tin nhắn.');
+      });
+
+      updateScene();
+    })();
+  </script>
+</body>
+</html>
