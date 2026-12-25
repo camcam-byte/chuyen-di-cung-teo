@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuyến Đi Bất Ổn Cùng Tèo 🎄</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #333;
+    }
+
+    /* KHUNG TRUYỆN CHÍNH */
+    #app-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 10px auto;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      background: #fff;
+      position: relative;
+    }
+
+    /* THANH CÔNG CỤ MÔI TRƯỜNG GÓC TRÊN */
+    .top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .top-bar > * { pointer-events: auto; }
+    .badge {
+      background: rgba(255,255,255,0.88);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #d63384;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .env-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .env-btn {
+      background: rgba(255,255,255,0.9);
+      border: 2px solid #ff85a2;
+      color: #333;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .env-btn:hover { transform: scale(1.06); background: #ffe3ec; }
+    .env-btn.active { background: #ff85a2; color: #fff; }
+
+    /* SÂN KHẤU HOẠT HÌNH */
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 70%, #d4edda 100%);
+      transition: background 1s ease;
+    }
+    #stage.night {
+      background: linear-gradient(180deg, #0b132b 0%, #1c2541 65%, #2b3a55 100%);
+    }
+    #stage.sunset {
+      background: linear-gradient(180deg, #ff9a9e 0%, #fecfef 60%, #a18cd1 100%);
+    }
+
+    /* MẶT TRỜI / MẶT TRĂNG & SAO */
+    .sun-moon {
+      position: absolute;
+      top: 55px;
+      right: 70px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #FFD700;
+      box-shadow: 0 0 35px #FFD700;
+      transition: all 1s ease;
+    }
+    #stage.night .sun-moon {
+      background: #f4f1de;
+      box-shadow: 0 0 25px #fff;
+    }
+
+    .stars-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; }
+    #stage.night .stars-layer { opacity: 1; }
+    .star {
+      position: absolute;
+      font-size: 22px;
+      cursor: pointer;
+      pointer-events: auto;
+      animation: twinkle 1.8s infinite alternate;
+    }
+    @keyframes twinkle { from { transform: scale(0.8); opacity: 0.7; } to { transform: scale(1.2); opacity: 1; } }
+
+    .shooting-star {
+      position: absolute;
+      font-size: 24px;
+      animation: shoot 1.2s linear forwards;
+      pointer-events: none;
+      z-index: 40;
+    }
+    @keyframes shoot {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-250px, 180px) scale(0.3); opacity: 0; }
+    }
+
+    /* TUYẾT RƠI */
+    .snow {
+      position: absolute;
+      top: -20px;
+      color: #fff;
+      font-size: 16px;
+      pointer-events: none;
+      animation: fall linear infinite;
+      z-index: 35;
+    }
+    @keyframes fall { to { transform: translateY(480px) rotate(360deg); } }
+
+    /* ĐƯỜNG PHỐ & CẢNH VẬT */
+    .road {
+      position: absolute;
+      bottom: 0;
+      width: 200%;
+      height: 110px;
+      background: #555;
+      border-top: 8px solid #888;
+    }
+    .road-lines {
+      position: absolute;
+      top: 48px;
+      width: 100%;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #fff 0, #fff 45px, transparent 45px, transparent 90px);
+    }
+    .road.moving .road-lines {
+      animation: moveRoad 0.9s linear infinite;
+    }
+    .road.fast .road-lines {
+      animation: moveRoad 0.3s linear infinite;
+    }
+    @keyframes moveRoad { from { transform: translateX(0); } to { transform: translateX(-90px); } }
+
+    /* NHÀ GỖ & CÂY THÔNG & NGƯỜI TUYẾT */
+    .christmas-bg {
+      position: absolute;
+      bottom: 110px;
+      width: 100%;
+      height: 220px;
+      display: none;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 30px;
+      z-index: 5;
+    }
+    .christmas-bg.show { display: flex; }
+    .tree {
+      font-size: 130px;
+      position: relative;
+      filter: drop-shadow(0 0 5px transparent);
+      transition: filter 0.5s;
+    }
+    .tree.lit {
+      filter: drop-shadow(0 0 25px #ffd700) brightness(1.2);
+      animation: treeGlow 1.5s infinite alternate;
+    }
+    @keyframes treeGlow { from { filter: drop-shadow(0 0 15px #ff6b6b); } to { filter: drop-shadow(0 0 30px #ffd700); } }
+    .house { font-size: 115px; }
+    .snowman { font-size: 75px; }
+
+    /* NHÂN VẬT & XE CUB ĐỎ */
+    #actors {
+      position: absolute;
+      bottom: 65px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      transition: all 0.5s ease;
+    }
+    #actors.bounce { animation: bikeBounce 0.35s infinite alternate; }
+    #actors.bump { animation: pothole 0.7s ease; }
+    @keyframes bikeBounce { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-5px); } }
+    @keyframes pothole {
+      0% { transform: translateX(-50%) translateY(0); }
+      30% { transform: translateX(-50%) translateY(-75px) rotate(-12deg); }
+      60% { transform: translateX(-50%) translateY(10px) rotate(6deg); }
+      100% { transform: translateX(-50%) translateY(0); }
+    }
+
+    /* HỘP THOẠI NHÂN VẬT TRÊN ĐẦU */
+    .bubble {
+      position: absolute;
+      top: -58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border: 2px solid #ff85a2;
+      display: none;
+    }
+    .bubble.show { display: block; animation: popIn 0.3s ease; }
+    @keyframes popIn { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+
+    /* SVG XE CUB & NHÂN VẬT */
+    .cub-wrap { cursor: pointer; position: relative; }
+    .headlight {
+      position: absolute;
+      right: -135px;
+      top: 52px;
+      width: 140px;
+      height: 60px;
+      background: linear-gradient(90deg, rgba(255, 243, 176, 0.75), transparent);
+      clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%);
+      display: none;
+      pointer-events: none;
+    }
+    #stage.night .headlight { display: block; }
+
+    /* KHÓI XE */
+    .smoke {
+      position: absolute;
+      left: -25px;
+      bottom: 20px;
+      font-size: 20px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .smoke.puff { animation: smokePuff 0.8s infinite; }
+    @keyframes smokePuff {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+      100% { transform: translate(-45px, -25px) scale(1.6); opacity: 0; }
+    }
+
+    /* ĐÀN GÀ DÍ */
+    #chickens {
+      position: absolute;
+      bottom: 75px;
+      left: 15%;
+      font-size: 42px;
+      display: none;
+      z-index: 25;
+      animation: chase 0.35s infinite alternate;
+    }
+    #chickens.show { display: flex; gap: 5px; }
+    @keyframes chase { from { transform: translateY(0) scaleX(-1); } to { transform: translateY(-10px) scaleX(-1); } }
+
+    /* BÀI TẬP BAY */
+    .homework {
+      position: absolute;
+      background: #fff;
+      border: 2px solid #333;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 30;
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.2);
+      transition: transform 0.4s, opacity 0.4s;
+    }
+    .homework:hover { transform: scale(1.2) rotate(15deg); background: #fff3cd; }
+
+    /* NÓN BẢO HIỂM BAY */
+    #flying-helmet {
+      position: absolute;
+      top: 120px;
+      right: 220px;
+      font-size: 42px;
+      cursor: pointer;
+      display: none;
+      z-index: 38;
+      animation: floatHelmet 1.4s infinite alternate ease-in-out;
+    }
+    @keyframes floatHelmet { from { transform: translateY(0) rotate(-15deg); } to { transform: translateY(-20px) rotate(15deg); } }
+
+    /* HỘP QUÀ BÍ MẬT */
+    #gift-box {
+      position: absolute;
+      bottom: 115px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 85px;
+      cursor: pointer;
+      display: none;
+      z-index: 40;
+      filter: drop-shadow(0 0 18px #ff85a2);
+      animation: giftShake 1.2s infinite;
+    }
+    @keyframes giftShake {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      25% { transform: translateX(-50%) rotate(-8deg) scale(1.08); }
+      75% { transform: translateX(-50%) rotate(8deg) scale(1.08); }
+    }
+
+    /* THÔNG BÁO NGẮN */
+    #toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.78);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+    }
+
+    /* KHUNG KỂ CHUYỆN & ĐIỀU HƯỚNG */
+    .story-panel {
+      padding: 20px 24px;
+      background: #fff5f8;
+      border-top: 3px solid #ffc2d4;
+    }
+    .scene-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #c9184a;
+      margin-bottom: 6px;
+    }
+    .scene-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #444;
+      min-height: 50px;
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 25px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0,0,0,0.15); }
+    .btn-primary { background: #ff4d6d; color: #fff; }
+    .btn-secondary { background: #e9ecef; color: #333; }
+    .btn-action { background: #ffb703; color: #333; display: none; }
+
+    /* HỘP THƯ CỦA TÈO GỬI TRÚC */
+    #guestbook {
+      padding: 20px 24px;
+      background: #fff;
+      border-top: 2px dashed #ff85a2;
+    }
+    #guestbook h3 { color: #d63384; margin-bottom: 10px; font-size: 18px; }
+    .msg-form { display: flex; gap: 10px; margin-bottom: 14px; }
+    .msg-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid #ffc2d4;
+      border-radius: 15px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .msg-form input:focus { border-color: #ff4d6d; }
+    .notes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .note {
+      background: #fff3b0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 2px 3px 6px rgba(0,0,0,0.1);
+      max-width: 260px;
+      border-left: 4px solid #ff4d6d;
+    }
+    .note small { display: block; color: #666; font-size: 11px; margin-top: 4px; }
+
+    /* MODAL LỜI CHÚC GIÁNG SINH */
+    #modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    #modal.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      border: 4px solid #ff85a2;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      animation: popIn 0.4s ease;
+    }
+    .modal-card h2 { color: #d63384; margin-bottom: 12px; }
+    .modal-card p { font-size: 16px; line-height: 1.6; color: #444; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <!-- THANH CÔNG CỤ -->
+    <div class="top-bar">
+      <div class="badge" id="scene-counter">Cảnh 1 / 15</div>
+      <div class="env-btns">
+        <button class="env-btn" onclick="toggleSky()">🌗 Sáng / Tối</button>
+        <button class="env-btn" onclick="toggleSnow()">❄️ Tuyết rơi</button>
+        <button class="env-btn" onclick="toggleTreeLight()">🎄 Đèn cây thông</button>
+      </div>
+    </div>
+
+    <!-- SÂN KHẤU -->
+    <div id="stage">
+      <div id="toast"></div>
+      <div class="sun-moon"></div>
+      <div class="stars-layer" id="stars-layer"></div>
+      <div id="snow-layer"></div>
+
+      <!-- CẢNH GIÁNG SINH -->
+      <div class="christmas-bg" id="xmas-bg">
+        <div class="house">🏠</div>
+        <div class="snowman">⛄</div>
+        <div class="tree" id="xmas-tree">🎄</div>
+      </div>
+
+      <!-- ĐÀN GÀ DÍ -->
+      <div id="chickens">🐔🐔🐓</div>
+
+      <!-- NÓN BẢO HIỂM BAY -->
+      <div id="flying-helmet" title="Nhấn để đội lại nón cho Tèo!" onclick="catchHelmet()">🪖</div>
+
+      <!-- HỘP QUÀ BÍ MẬT -->
+      <div id="gift-box" title="Nhấn mở quà nè Tèo!" onclick="openGift()">🎁</div>
+
+      <!-- BỘ ĐÔI TRÚC & TÈO TRÊN XE CUB ĐỎ -->
+      <div id="actors">
+        <div class="bubble" id="bubble"></div>
+        <div class="cub-wrap" onclick="honk()" title="Nhấn vào xe để bóp còi!">
+          <div class="smoke" id="smoke">💨</div>
+          <div class="headlight"></div>
+          <svg width="240" height="175" viewBox="0 0 240 175">
+            <!-- BÁNH XE -->
+            <circle cx="55" cy="142" r="24" fill="#222" stroke="#555" stroke-width="5"/>
+            <circle cx="55" cy="142" r="9" fill="#ddd"/>
+            <circle cx="185" cy="142" r="24" fill="#222" stroke="#555" stroke-width="5"/>
+            <circle cx="185" cy="142" r="9" fill="#ddd"/>
+
+            <!-- THÂN XE CUB ĐỎ 50CC -->
+            <path d="M40 125 Q85 95 140 112 L175 112 L185 135 L155 135 L125 128 L55 132 Z" fill="#e63946"/>
+            <path d="M165 112 L152 65 L168 65 L182 115 Z" fill="#e63946"/> <!-- Đầu xe -->
+            <rect x="65" y="100" width="52" height="14" rx="6" fill="#222"/> <!-- Yên xe -->
+            <circle cx="176" cy="70" r="8" fill="#ffe66d"/> <!-- Đèn pha -->
+            <rect x="148" y="55" width="14" height="6" rx="3" fill="#333"/> <!-- Ghi đông -->
+
+            <!-- TRÚC (NGỒI SAU - TÓC ĐEN THẢ, ĐEO KÍNH, ÁO HỒNG, NÓN HỒNG) -->
+            <g id="truc">
+              <!-- Tóc dài thả -->
+              <path d="M68 48 Q56 75 62 105 L95 105 Q100 75 88 48 Z" fill="#1a1a1a"/>
+              <!-- Áo khoác hồng -->
+              <rect x="66" y="74" width="32" height="32" rx="10" fill="#ff85a2"/>
+              <!-- Khuôn mặt tròn -->
+              <circle cx="82" cy="56" r="16" fill="#ffe0bd"/>
+              <!-- Mắt & Kính -->
+              <circle cx="76" cy="56" r="2.2" fill="#222"/>
+              <circle cx="88" cy="56" r="2.2" fill="#222"/>
+              <rect x="70" y="51" width="12" height="9" rx="3" fill="none" stroke="#333" stroke-width="1.8"/>
+              <rect x="83" y="51" width="12" height="9" rx="3" fill="none" stroke="#333" stroke-width="1.8"/>
+              <line x1="82" y1="55" x2="83" y2="55" stroke="#333" stroke-width="1.8"/>
+              <!-- Má hồng & Miệng -->
+              <circle cx="73" cy="62" r="2.5" fill="#ffb3c1"/>
+              <circle cx="91" cy="62" r="2.5" fill="#ffb3c1"/>
+              <path id="truc-mouth" d="M78 64 Q82 68 86 64" fill="none" stroke="#333" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Nón bảo hiểm hồng -->
+              <path d="M63 50 A19 18 0 0 1 101 50 Z" fill="#ff4d6d"/>
+              <rect x="62" y="48" width="40" height="5" rx="2" fill="#fff"/>
+            </g>
+
+            <!-- TÈO (LÁI XE - CÓ TÓC ĐEN, ÁO TỐI MÀU, NÓN ĐEN, BIỂU CẢM CƯỜI / KHÓC NHÈ) -->
+            <g id="teo">
+              <!-- Áo tối màu -->
+              <rect x="112" y="72" width="32" height="34" rx="10" fill="#2b2d42"/>
+              <!-- Tay cầm lái -->
+              <line x1="138" y1="80" x2="152" y2="62" stroke="#2b2d42" stroke-width="7" stroke-linecap="round"/>
+              <!-- Khuôn mặt -->
+              <circle cx="128" cy="54" r="16" fill="#ffe0bd"/>
+
+              <!-- TÓC CỦA TÈO (Nằm dưới nón bảo hiểm) -->
+              <g id="teo-hair">
+                <!-- Phần tóc nền ôm đầu -->
+                <path d="M111 52 Q110 34 128 34 Q146 34 145 52 Q142 44 136 46 Q128 40 120 46 Q114 44 111 52 Z" fill="#1b1b1e"/>
+                <!-- Tóc mái lưa thưa -->
+                <path d="M116 44 Q120 51 124 45 Q128 52 133 45 Q137 50 140 44" fill="#1b1b1e"/>
+                <!-- Tóc mai hai bên -->
+                <path d="M111 49 L113 58 L116 51 Z" fill="#1b1b1e"/>
+                <path d="M145 49 L143 58 L140 51 Z" fill="#1b1b1e"/>
+                <!-- Chỏm tóc vểnh dễ thương ở đỉnh đầu (hiện rõ khi bay nón!) -->
+                <path d="M126 35 Q124 27 132 30 Q136 26 135 35" fill="none" stroke="#1b1b1e" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <!-- Mắt -->
+              <g id="teo-eyes">
+                <circle cx="123" cy="54" r="2.3" fill="#222"/>
+                <circle cx="134" cy="54" r="2.3" fill="#222"/>
+              </g>
+              <!-- Nước mắt hoạt hình -->
+              <g id="teo-tears" style="display:none;">
+                <rect x="119" y="57" width="6" height="22" rx="3" fill="#4cc9f0"/>
+                <rect x="131" y="57" width="6" height="22" rx="3" fill="#4cc9f0"/>
+              </g>
+              <!-- Miệng -->
+              <path id="teo-mouth" d="M123 63 Q128 68 134 63" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Nón bảo hiểm đen (che lên trên tóc khi đội) -->
+              <g id="teo-helmet">
+                <path d="M109 48 A19 18 0 0 1 147 48 Z" fill="#1b1b1e"/>
+                <rect x="108" y="46" width="40" height="5" rx="2" fill="#555"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- MẶT ĐƯỜNG -->
+      <div class="road" id="road">
+        <div class="road-lines"></div>
+      </div>
+    </div>
+
+    <!-- PHẦN KỂ CHUYỆN & NÚT BẤM -->
+    <div class="story-panel">
+      <div class="scene-title" id="scene-title"></div>
+      <div class="scene-text" id="scene-text"></div>
+      <div class="controls">
+        <div>
+          <button class="btn btn-secondary" onclick="prevScene()">⬅️ Quay lại</button>
+        </div>
+        <button class="btn btn-action" id="action-btn" onclick="triggerAction()"></button>
+        <div>
+          <button class="btn btn-primary" id="next-btn" onclick="nextScene()">Tiếp theo ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HỘP THƯ CỦA TÈO GỬI TRÚC -->
+    <div id="guestbook">
+      <h3>💌 Hộp thư của Tèo gửi Trúc</h3>
+      <div class="msg-form">
+        <input type="text" id="msg-input" placeholder="Bà có muốn nhắn gì lại cho tui hong Tèo?..." />
+        <button class="btn btn-primary" onclick="saveMessage()">Gửi cho tui</button>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LỜI CHÚC GIÁNG SINH -->
+  <div id="modal">
+    <div class="modal-card">
+      <h2>🎄 Giáng Sinh An Lành Nha Tèo! 🎅</h2>
+      <p>
+        Cảm ơn bà thời gian qua đã luôn rủ tui đi chơi, chở tui vòng vòng trên chiếc Cub đỏ 50cc bất chấp nắng mưa, ổ gà hay đàn gà dí! 😂<br><br>
+        Chúc bà mùa Giáng sinh này thật ấm áp, bớt khóc nhè lại, học hành suôn sẻ (đừng để bài tập bay nữa nha), luôn giữ được nụ cười tươi rói và lúc nào cũng thật vui vẻ, hạnh phúc!<br><br>
+        Có gì buồn cứ réo tui đi hái sao tiếp nha! ❤️
+      </p>
+      <button class="btn btn-primary" onclick="closeModal()">Cảm ơn bà nha! (Đóng)</button>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        title: "Cảnh 1: Sẵn sàng lên xe chưa Tèo?",
+        text: "Hai đứa đứng cạnh chiếc Cub đỏ 50cc huyền thoại. Tèo cười toe toét vẫy tay rủ đi chơi Noel. Bấm 'Lên xe đi chơi nè Tèo!' để bắt đầu hành trình!",
+        sky: "day", moving: false, cry: false, xmas: false, bubble: "Lên xe đi chơi bà ơi! 😆", nextLabel: "Lên xe đi chơi nè Tèo! 🚀"
+      },
+      {
+        title: "Cảnh 2: Nổ máy lên đường",
+        text: "Trúc đội nón hồng nhảy tót lên yên sau, Tèo đội nón đen đạp nổ máy. Pạch... pạch... khói trắng phả ra, chuyến đi chính thức bắt đầu!",
+        sky: "day", moving: true, cry: false, xmas: false, bubble: "Chạy thôiiii! 💨"
+      },
+      {
+        title: "Cảnh 3: Vừa đi vừa cười khanh khách",
+        text: "Xe bon bon trên đường, gió thổi mát rượi. Tèo thích đi chơi lắm nên cười híp cả mắt. (Thử nhấn vào chiếc Cub đỏ để nghe tiếng còi nha!)",
+        sky: "day", moving: true, cry: false, xmas: false, bubble: "Bíp bíp! Tránh đường cho Cub đỏ!"
+      },
+      {
+        title: "Cảnh 4: Cú vấp ổ gà định mệnh",
+        text: "RẦM!! Đang vui thì xe sụp ngay ổ gà siêu to khổng lồ! Hai đứa nảy tưng lên trời rồi rớt cái bịch xuống yên xe.",
+        sky: "day", moving: true, bump: true, cry: true, xmas: false, bubble: "Áaaaa ổ gà! 😭"
+      },
+      {
+        title: "Cảnh 5: Kiếp nạn gà dí",
+        text: "Vừa qua xóm, đàn gà ở đâu lao ra dí theo mổ. Tèo sợ quá khóc nhè tuôn nước mắt, còn Trúc ngồi sau cười ngặt nghẽo!",
+        sky: "day", moving: true, fast: true, cry: true, chickens: true, xmas: false, bubble: "Cứu tui gà díiii! 😭", actionLabel: "⚡ Tăng tốc né gà!"
+      },
+      {
+        title: "Cảnh 6: Cơn bão bài tập bay",
+        text: "Gió thổi ngược lại làm hàng tá tờ giấy bài tập (Toán, Hóa, Văn...) trong cặp bay tứ tung! Nhấn vào các tờ giấy trên màn hình để xua nó đi nha!",
+        sky: "sunset", moving: true, cry: true, homework: true, xmas: false, bubble: "Thôi xong bài tập tuiii! 😭"
+      },
+      {
+        title: "Cảnh 7: Hoàng hôn buông xuống, đèn đường bật sáng",
+        text: "Trời chuyển sang chập tối rồi đêm xuống. Đèn pha xe Cub đỏ bật sáng, tuyết bắt đầu rơi lất phất trên con phố Giáng sinh lung linh.",
+        sky: "night", moving: true, cry: false, snow: true, xmas: false, bubble: "Chà, Noel tới rồi nè ✨"
+      },
+      {
+        title: "Cảnh 8: Dừng xe ngắm phố Noel",
+        text: "Tèo tấp chiếc Cub đỏ vào lề cạnh ngôi nhà gỗ ấm áp có người Tuyết và cây thông Noel khổng lồ. Tèo vẫn còn hơi sụt sùi chuyện hồi nãy.",
+        sky: "night", moving: false, cry: true, snow: true, xmas: true, bubble: "Mệt quá à... 🥹"
+      },
+      {
+        title: "Cảnh 9: Trúc câu sao dỗ Tèo",
+        text: "Để dỗ Tèo hết khóc nhè, Trúc lăng xăng cầm cái vợt cố kiễng chân với lên bầu trời đêm hái ngôi sao lấp lánh nhất tặng bà!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, bubble: "Đợi tui hái sao cho bà nha! 🌟"
+      },
+      {
+        title: "Cảnh 10: Pha xử lý đi vào lòng đất",
+        text: "Trúc nhảy vọt lên hái sao... hụt! Đã vậy còn quơ trúng chiếc nón bảo hiểm đen của Tèo làm nón bay vèo lên trời!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, noHelmet: true, flyingHelmet: true, bubble: "Ớ... mất tiêu cái nón rùi! 😅"
+      },
+      {
+        title: "Cảnh 11: Tèo đứng hình rồi cười bò",
+        text: "Tèo ngơ ngác sờ lên đầu không thấy nón, xong phì cười ha hả vì Trúc hậu đậu quá! Nhấn vào cái nón đang bay để đội lại cho Tèo nha.",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, noHelmet: true, flyingHelmet: true, bubble: "Bà hậu đậu ghê haha! 😂"
+      },
+      {
+        title: "Cảnh 12: Hái sao thành công!",
+        text: "Hai đứa phối hợp với nhau, cuối cùng cũng hái được ngôi sao sáng nhất! Nhấn vào mấy ngôi sao lấp lánh trên trời để xem sao băng nha.",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, bubble: "Hái được sao rùi nè! ⭐"
+      },
+      {
+        title: "Cảnh 13: Ngắm tuyết rơi bên nhau",
+        text: "Hai đứa ngồi tựa vào chiếc Cub đỏ, ngắm tuyết rơi khắp thành phố. Thử nhấn nút '🎄 Đèn cây thông' ở góc trên để thắp sáng rực rỡ hơn nhé!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, bubble: "Đẹp quá chừng luôn ✨"
+      },
+      {
+        title: "Cảnh 14: Hộp quà bí mật xuất hiện",
+        text: "Dưới gốc cây thông Noel bỗng xuất hiện một hộp quà bí mật phát sáng! Bà nhấn vào hộp quà đi Tèo ơi!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, gift: true, bubble: "Mở quà đi Tèo! 🎁"
+      },
+      {
+        title: "Cảnh 15: Lời chúc & Hộp thư lưu trữ",
+        text: "Chuyến đi bất ổn nhưng vui hết sẩy! Bà nhớ kéo xuống dưới viết vài dòng vào Hộp thư gửi lại cho tui nha!",
+        sky: "night", moving: false, cry: false, snow: true, xmas: true, treeLit: true, gift: true, bubble: "Merry Christmas Tèo! ❤️"
+      }
+    ];
+
+    let current = 0;
+    let snowOn = false;
+
+    const stage = document.getElementById('stage');
+    const road = document.getElementById('road');
+    const actors = document.getElementById('actors');
+    const bubble = document.getElementById('bubble');
+    const smoke = document.getElementById('smoke');
+    const chickens = document.getElementById('chickens');
+    const xmasBg = document.getElementById('xmas-bg');
+    const xmasTree = document.getElementById('xmas-tree');
+    const flyingHelmet = document.getElementById('flying-helmet');
+    const teoHelmet = document.getElementById('teo-helmet');
+    const teoTears = document.getElementById('teo-tears');
+    const teoMouth = document.getElementById('teo-mouth');
+    const giftBox = document.getElementById('gift-box');
+    const actionBtn = document.getElementById('action-btn');
+
+    function initStars() {
+      const layer = document.getElementById('stars-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        s.innerText = '⭐';
+        s.style.left = (Math.random() * 90 + 5) + '%';
+        s.style.top = (Math.random() * 45 + 5) + '%';
+        s.onclick = () => spawnShootingStar();
+        layer.appendChild(s);
+      }
+    }
+
+    function spawnShootingStar() {
+      const s = document.createElement('div');
+      s.className = 'shooting-star';
+      s.innerText = '🌠';
+      s.style.right = '15%';
+      s.style.top = '10%';
+      stage.appendChild(s);
+      const wishes = [
+        "Tèo luôn cười tươi nha! ✨",
+        "Học giỏi, bớt làm bay bài tập! 📚",
+        "Đi chơi hoài không bị gà dí! 🐔",
+        "Giáng sinh siêu ấm áp nè! 🎄"
+      ];
+      showToast(wishes[Math.floor(Math.random() * wishes.length)]);
+      setTimeout(() => s.remove(), 1200);
+    }
+
+    function spawnHomework() {
+      clearHomework();
+      const subjects = ["Toán 📐", "Hóa 🧪", "Văn 📖", "Đề cương ✍️", "Bài tập Tết 📝"];
+      subjects.forEach((subj, i) => {
+        const hw = document.createElement('div');
+        hw.className = 'homework';
+        hw.innerText = subj;
+        hw.style.left = (15 + i * 16) + '%';
+        hw.style.top = (25 + (i % 2) * 20) + '%';
+        hw.onclick = () => {
+          hw.style.transform = 'translate(150px, -150px) rotate(90deg)';
+          hw.style.opacity = '0';
+          showToast("Xua được 1 tờ bài tập rùi! 💨");
+          setTimeout(() => hw.remove(), 400);
+        };
+        stage.appendChild(hw);
+      });
+    }
+
+    function clearHomework() {
+      document.querySelectorAll('.homework').forEach(el => el.remove());
+    }
+
+    function renderScene() {
+      const s = scenes[current];
+      document.getElementById('scene-counter').innerText = `Cảnh ${current + 1} / ${scenes.length}`;
+      document.getElementById('scene-title').innerText = s.title;
+      document.getElementById('scene-text').innerText = s.text;
+      document.getElementById('next-btn').innerText = s.nextLabel || (current === scenes.length - 1 ? "Chơi lại từ đầu 🔄" : "Tiếp theo ➡️");
+
+      // Bầu trời
+      stage.classList.remove('night', 'sunset');
+      if (s.sky === 'night') stage.classList.add('night');
+      if (s.sky === 'sunset') stage.classList.add('sunset');
+
+      // Xe chạy & khói
+      road.classList.toggle('moving', !!s.moving);
+      road.classList.toggle('fast', !!s.fast);
+      actors.classList.toggle('bounce', !!s.moving);
+      smoke.classList.toggle('puff', !!s.moving);
+
+      // Vấp ổ gà
+      if (s.bump) {
+        actors.classList.remove('bump');
+        void actors.offsetWidth;
+        actors.classList.add('bump');
+      }
+
+      // Khóc nhè / Cười
+      teoTears.style.display = s.cry ? 'block' : 'none';
+      teoMouth.setAttribute('d', s.cry ? 'M123 68 Q128 62 134 68' : 'M123 63 Q128 68 134 63');
+
+      // Thoại
+      bubble.innerText = s.bubble || '';
+      bubble.classList.toggle('show', !!s.bubble);
+
+      // Gà dí
+      chickens.classList.toggle('show', !!s.chickens);
+
+      // Bài tập bay
+      if (s.homework) spawnHomework();
+      else clearHomework();
+
+      // Cảnh Noel
+      xmasBg.classList.toggle('show', !!s.xmas);
+      if (s.treeLit) xmasTree.classList.add('lit');
+
+      // Tuyết rơi
+      if (s.snow && !snowOn) toggleSnow(true);
+
+      // Nón bảo hiểm bay
+      teoHelmet.style.opacity = s.noHelmet ? '0' : '1';
+      flyingHelmet.style.display = s.flyingHelmet ? 'block' : 'none';
+
+      // Hộp quà
+      giftBox.style.display = s.gift ? 'block' : 'none';
+
+      // Nút hành động phụ
+      if (s.actionLabel) {
+        actionBtn.innerText = s.actionLabel;
+        actionBtn.style.display = 'inline-block';
+      } else {
+        actionBtn.style.display = 'none';
+      }
+    }
+
+    function nextScene() {
+      current = (current + 1) % scenes.length;
+      renderScene();
+    }
+    function prevScene() {
+      current = (current - 1 + scenes.length) % scenes.length;
+      renderScene();
+    }
+
+    function triggerAction() {
+      if (current === 4) {
+        chickens.style.left = '-100px';
+        showToast("Vọt lẹ thoát đàn gà rùi! 💨🐔");
+        setTimeout(() => { chickens.style.left = '15%'; }, 1500);
+      }
+    }
+
+    function honk() {
+      showToast("Bíp bíp! Xe Cub đỏ 50cc xin đường! 🛵");
+    }
+
+    function catchHelmet() {
+      flyingHelmet.style.display = 'none';
+      teoHelmet.style.opacity = '1';
+      showToast("Đã đội lại nón đen cho Tèo an toàn! 🪖");
+    }
+
+    function openGift() {
+      document.getElementById('modal').classList.add('show');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    function toggleSky() {
+      stage.classList.toggle('night');
+    }
+
+    function toggleTreeLight() {
+      xmasBg.classList.add('show');
+      xmasTree.classList.toggle('lit');
+    }
+
+    function toggleSnow(forceOn) {
+      snowOn = typeof forceOn === 'boolean' ? forceOn : !snowOn;
+      const layer = document.getElementById('snow-layer');
+      layer.innerHTML = '';
+      if (!snowOn) return;
+      for (let i = 0; i < 30; i++) {
+        const f = document.createElement('div');
+        f.className = 'snow';
+        f.innerText = '❄️';
+        f.style.left = Math.random() * 100 + '%';
+        f.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        f.style.animationDelay = Math.random() * 3 + 's';
+        layer.appendChild(f);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    // LƯU TIN NHẮN CỦA TÈO VÀO LOCALSTORAGE
+    function loadMessages() {
+      const list = document.getElementById('notes-list');
+      const saved = JSON.parse(localStorage.getItem('teo_messages') || '[]');
+      list.innerHTML = '';
+      if (saved.length === 0) {
+        list.innerHTML = '<small style="color:#888;">Chưa có tin nhắn nào. Tèo viết vài dòng mở hàng đi nè!</small>';
+        return;
+      }
+      saved.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'note';
+        div.innerHTML = `<strong>${item.text}</strong><small>🕒 ${item.time}</small>`;
+        list.appendChild(div);
+      });
+    }
+
+    function saveMessage() {
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const saved = JSON.parse(localStorage.getItem('teo_messages') || '[]');
+      saved.unshift({ text, time: new Date().toLocaleString('vi-VN') });
+      localStorage.setItem('teo_messages', JSON.stringify(saved));
+      input.value = '';
+      loadMessages();
+      showToast("Đã lưu tin nhắn của Tèo gửi Trúc! 💌");
+    }
+
+    initStars();
+    loadMessages();
+    renderScene();
+  </script>
+</body>
+</html>
